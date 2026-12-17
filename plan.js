@@ -6,7 +6,9 @@ import { LICENSE } from './license-config.js';
 
 const PRICE_MONTH = 7.99;
 const YEAR_DISCOUNT = 0.25;
-// Gratis: Sprachsteuerung 10 Minuten pro Tag (gezählt auf dem Gerät, ab Mitternacht wieder voll).
+// Einmalkauf ohne Abo (seit 01.12.2026).
+const PRICE_LIFETIME = 49;
+// Gratis: Sprachsteuerung 10 Minuten pro Woche (gezählt auf dem Gerät, ab Montag wieder voll; bis 0.6.4: pro Tag).
 export const FREE_VOICE_SECONDS = 10 * 60;
 
 // Öffentliche Lizenz-Schnittstelle von Polar (ohne Zugangsschlüssel, für Programme beim Kunden gedacht).
@@ -15,7 +17,8 @@ const DAY = 24 * 60 * 60 * 1000;
 // Höchstens einmal am Tag im Hintergrund prüfen.
 const CHECK_EVERY = DAY;
 // So lange läuft Pro ohne erfolgreiche Prüfung weiter (etwas mehr als die bezahlte Laufzeit).
-const OFFLINE_DAYS = { month: 45, year: 400 };
+// Lifetime läuft dauerhaft; die gelegentliche Prüfung erkennt nur Sperrungen (z. B. nach Erstattung).
+const OFFLINE_DAYS = { month: 45, year: 400, lifetime: 36500 };
 
 // Testbetrieb: Entwicklung, Selbsttest und der Browser-Test im Heimnetz. Nur dort gibt es den
 // Knopf „Pro zum Testen freischalten“; im fertigen Programm nicht.
@@ -183,14 +186,24 @@ function showLicense() {
     $('licenseEmail').textContent = license.email;
   }
   const link = LICENSE.buy[billing()];
+  const once = billing() === 'lifetime';
+  $('buyPro').textContent = once ? 'Einmalig kaufen' : '7 Tage kostenlos testen';
+  $('buyTerms').textContent = once
+    ? 'Einmal zahlen, dauerhaft nutzen – keine weitere Abbuchung.'
+    : 'Erst nach 7 Tagen wird abgebucht – vorher jederzeit kündbar.';
   $('buyPro').disabled = !link;
   $('buyNote').hidden = Boolean(link);
   $('testUnlock').hidden = !TESTING || active;
 }
 
+// Rabattaktion mit dem Polar-Code START20 (gilt für Pro und Business bis einschließlich 31.12.2026).
+// Danach blendet sich der Hinweis von selbst aus.
+const PROMO_END = new Date(2027, 0, 1);
+
 export function openUpgrade(reason = '') {
   $('upgradeReason').textContent = reason;
   $('upgradeReason').hidden = !reason;
+  $('promo').hidden = isPro() || Date.now() >= PROMO_END.getTime();
   $('licenseMsg').textContent = '';
   showLicense();
   if (!$('upgrade').open) $('upgrade').showModal();
@@ -202,6 +215,7 @@ $('priceMonth').textContent = `${euro.format(PRICE_MONTH)} pro Monat`;
 $('priceYear').textContent = `${euro.format(yearPrice)} pro Jahr`;
 $('priceYearNote').textContent = `entspricht ${euro.format(yearPrice / 12)} pro Monat`;
 $('saving').textContent = `${Math.round(YEAR_DISCOUNT * 100)} % sparen`;
+$('priceLifetime').textContent = `${euro.format(PRICE_LIFETIME)} einmalig`;
 
 $('planFree').addEventListener('click', () => {
   if (license) {

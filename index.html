@@ -122,12 +122,16 @@
       <button id="restart" type="button" title="Zum Anfang (Pos1)">Anfang</button>
       <button id="resume" type="button" title="Zurück zur zuletzt gelesenen Stelle (Eingabetaste)">Lesestelle</button>
 
-      <label id="modeLabel" class="crown" title="Gratis: Mitlaufen per Stimme 10 Minuten pro Tag. Pro: unbegrenzt.">Modus
+      <label id="modeLabel" class="crown" title="Gratis: Mitlaufen per Stimme 10 Minuten pro Woche. Pro: unbegrenzt.">Modus
         <select id="mode">
           <option value="voice">Stimme</option>
           <option value="auto">Festes Tempo</option>
         </select>
       </label>
+      <span id="freeLeft" hidden title="Gratis: Mitlaufen per Stimme 10 Minuten pro Woche. Pro: unbegrenzt.">
+        <span id="freeLeftText"></span>
+        <button id="freeLeftPro" type="button" class="free-left-pro"><span class="crown-icon" aria-hidden="true"></span>Pro holen</button>
+      </span>
       <label id="speedLabel" title="Tempo 1 bis 10 (Tasten + und -)">Tempo
         <input id="speed" type="range" min="1" max="10" step="1">
         <span id="speedValue"></span>
@@ -206,6 +210,7 @@
     <form method="dialog">
       <h2><span class="crown-icon" aria-hidden="true"></span>NEXRAY Prompter Pro</h2>
       <p id="upgradeReason" class="notice" hidden></p>
+      <p id="promo" class="promo" hidden><strong>Aktion bis 31.12.2026:</strong> <span>20 % Rabatt auf Pro und Business mit dem Code START20</span></p>
       <div id="licenseActive" hidden>
         <p class="notice license-state"><strong id="licenseName"></strong></p>
         <p class="muted"><span id="licenseChecked"></span> <span id="licenseEmail" class="license-email"></span></p>
@@ -238,12 +243,18 @@
           <span id="priceYear" class="plan-price"></span>
           <span id="priceYearNote" class="muted"></span>
         </label>
+        <label class="plan">
+          <input type="radio" name="billing" value="lifetime">
+          <span class="plan-name">Lifetime</span>
+          <span id="priceLifetime" class="plan-price"></span>
+          <span class="muted">einmal zahlen, kein Abo</span>
+        </label>
       </div>
       <div class="row">
         <button id="buyPro" type="button" class="primary">7 Tage kostenlos testen</button>
         <span id="buyNote" class="muted" hidden>Der Kauf startet in Kürze.</span>
       </div>
-      <p class="muted">Erst nach 7 Tagen wird abgebucht – vorher jederzeit kündbar.</p>
+      <p id="buyTerms" class="muted">Erst nach 7 Tagen wird abgebucht – vorher jederzeit kündbar.</p>
       <h3>Schon gekauft? Lizenzschlüssel eingeben</h3>
       <div class="license-row">
         <input id="licenseKey" type="text" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" aria-label="Lizenzschlüssel">

@@ -107,12 +107,34 @@ let useTrack = true;
 let scrollTarget = 0;
 let lastFrame = 0;
 let elapsed = 0;
-// Gratis-Minuten mit Sprachsteuerung, pro Kalendertag gezählt und gespeichert.
-const today = () => new Date().toLocaleDateString('sv');
+// Gratis-Minuten mit Sprachsteuerung, pro Kalenderwoche (ab Montag) gezählt und gespeichert.
+// Das Feld heißt aus Kompatibilitätsgründen weiter „day“; es enthält das Datum des Montags der Woche.
+const thisWeek = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.toLocaleDateString('sv');
+};
 let freeVoice = load('vp.freeVoice', { day: '', used: 0 });
 function freeVoiceUsed() {
-  if (freeVoice.day !== today()) freeVoice = { day: today(), used: 0 };
+  if (freeVoice.day !== thisWeek()) freeVoice = { day: thisWeek(), used: 0 };
   return freeVoice.used;
+}
+// Zeigt Gratis-Nutzern im Stimm-Modus, wie viele Minuten diese Woche noch übrig sind.
+let shownFreeLeft = '';
+function showFreeLeft() {
+  const box = $('freeLeft');
+  const visible = settings.mode === 'voice' && voiceSupported && !isPro();
+  box.hidden = !visible;
+  if (!visible) return;
+  const rest = Math.max(0, FREE_VOICE_SECONDS - freeVoiceUsed());
+  const minutes = Math.ceil(rest / 60);
+  const text = rest <= 0 ? 'Gratis-Zeit für diese Woche aufgebraucht'
+    : minutes === 1 ? 'Noch 1 Min. Stimmsteuerung diese Woche'
+    : `Noch ${minutes} Min. Stimmsteuerung diese Woche`;
+  box.classList.toggle('low', rest < 3 * 60);
+  if (text === shownFreeLeft) return;
+  shownFreeLeft = text;
+  $('freeLeftText').textContent = text;
 }
 let shownSecond = -1;
 let browsing = false;
@@ -670,6 +692,7 @@ function applySettings() {
   el.speedLabel.hidden = settings.mode !== 'auto';
   el.lang.parentElement.hidden = settings.mode !== 'voice';
   el.mic.parentElement.hidden = settings.mode !== 'voice' || MIC_FOR_RECOGNITION_ONLY;
+  showFreeLeft();
   applyWindowMode();
   if (!el.prompter.hidden) displayChannel.postMessage({ type: 'settings', settings: displaySettings() });
   save('vp.settings', settings);
@@ -1036,11 +1059,15 @@ function tick(dt) {
   if (settings.mode === 'voice' && !isPro()) {
     const before = Math.floor(freeVoiceUsed());
     freeVoice.used += dt;
-    if (Math.floor(freeVoice.used) !== before) save('vp.freeVoice', freeVoice);
-    if (freeVoice.used >= FREE_VOICE_SECONDS) {
+    if (Math.floor(freeVoice.used) !== before) {
       save('vp.freeVoice', freeVoice);
-      stop('Gratis-Zeit für heute aufgebraucht');
-      openUpgrade(`In der Gratisversion läuft der Text ${FREE_VOICE_SECONDS / 60} Minuten pro Tag per Stimme mit. Festes Tempo bleibt unbegrenzt.`);
+      showFreeLeft();
+    }
+    if (freeVoice.used >= FREE_VOICE_SECONDS) {
+      showFreeLeft();
+      save('vp.freeVoice', freeVoice);
+      stop('Gratis-Zeit für diese Woche aufgebraucht');
+      openUpgrade(`In der Gratisversion läuft der Text ${FREE_VOICE_SECONDS / 60} Minuten pro Woche per Stimme mit. Festes Tempo bleibt unbegrenzt.`);
     }
   }
   if (Math.floor(elapsed) !== shownSecond) {
@@ -1273,7 +1300,7 @@ function start() {
   if (running || !words.length) return;
   showPaused(false);
   if (settings.mode === 'voice' && !isPro() && freeVoiceUsed() >= FREE_VOICE_SECONDS) {
-    openUpgrade('Die Gratis-Zeit mit Sprachsteuerung ist für heute aufgebraucht. Morgen geht es weiter – mit Pro unbegrenzt.');
+    openUpgrade('Die Gratis-Zeit mit Sprachsteuerung ist für diese Woche aufgebraucht. Ab Montag geht es weiter – mit Pro unbegrenzt.');
     return;
   }
   if (pos >= words.length) setPosition(0);
@@ -1422,9 +1449,14 @@ el.target.addEventListener('input', () => {
 el.timerLocked.addEventListener('click', () => {
   openUpgrade('Der Timer gehört zur Pro-Version.');
 });
+$('freeLeftPro').addEventListener('click', () => {
+  if (running) stop();
+  openUpgrade(`In der Gratisversion läuft der Text ${FREE_VOICE_SECONDS / 60} Minuten pro Woche per Stimme mit. Festes Tempo bleibt unbegrenzt.`);
+});
 
 // Nach dem Wechsel der Version den Text mit oder ohne Pro-Funktionen neu aufbauen.
 onPlanChange(() => {
+  showFreeLeft();
   if (el.prompter.hidden) return;
   const keep = pos;
   render();
