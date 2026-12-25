@@ -186,6 +186,8 @@ button.primary {
 .segmented button { border: 0; border-radius: 0; background: transparent; color: var(--muted); }
 .segmented button.active { background: var(--accent); color: #1b1300; font-weight: 600; }
 .badge {
+  display: inline-block;
+  white-space: nowrap;
   padding: 1px 7px;
   border-radius: 10px;
   background: var(--accent);
@@ -209,13 +211,6 @@ body.pro #timerLocked, body:not(.pro) #timerBox { display: none; }
   font-weight: 600;
 }
 .free-left-pro:hover { background: rgba(255, 176, 32, 0.15); }
-.promo {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #1b1300;
-}
 
 /* Farbakzente und Regieanweisungen */
 :root { --rot: #ff6b6b; --gelb: #ffd43b; --gruen: #69db7c; --blau: #74c0fc; }

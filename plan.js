@@ -196,14 +196,9 @@ function showLicense() {
   $('testUnlock').hidden = !TESTING || active;
 }
 
-// Rabattaktion mit dem Polar-Code START20 (gilt für Pro und Business bis einschließlich 31.12.2026).
-// Danach blendet sich der Hinweis von selbst aus.
-const PROMO_END = new Date(2027, 0, 1);
-
 export function openUpgrade(reason = '') {
   $('upgradeReason').textContent = reason;
   $('upgradeReason').hidden = !reason;
-  $('promo').hidden = isPro() || Date.now() >= PROMO_END.getTime();
   $('licenseMsg').textContent = '';
   showLicense();
   if (!$('upgrade').open) $('upgrade').showModal();
