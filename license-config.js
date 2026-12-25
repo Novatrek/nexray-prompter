@@ -6,9 +6,9 @@ export const LICENSE = {
   // Benefit-ID (Lizenzschlüssel je Produkt) → Tarif. billing bestimmt, wie lange Pro ohne Internet weiterläuft.
   benefits: {
     '9389e1b3-a396-4b09-916b-07d164ce4bf8': { plan: 'pro', billing: 'month' }, // Pro monatlich 7,99 €, 3 Geräte
-    '08d361d4-ca63-454c-866f-fef9798beb36': { plan: 'pro', billing: 'year' }, // Pro jährlich 71,91 €, 3 Geräte
+    '08d361d4-ca63-454c-866f-fef9798beb36': { plan: 'pro', billing: 'year' }, // Pro jährlich 49 €, 3 Geräte
     'c8d59c74-b62d-4030-81f7-ae5e39a8d675': { plan: 'business', billing: 'year' }, // Business 399 €/Jahr, 20 Geräte
-    // Pro Lifetime (49 € einmalig, seit 01.12.2026) vergibt bewusst den Pro-Jahres-Schlüssel 08d361d4, damit auch
+    // Pro Lifetime (19 € einmalig, seit 01.12.2026) vergibt bewusst den Pro-Jahres-Schlüssel 08d361d4, damit auch
     // ältere Programmversionen ihn annehmen. Der eigene Lifetime-Benefit bleibt als Reserve eingetragen.
     'f32ebcc2-091f-414d-a675-0eae97b518da': { plan: 'pro', billing: 'lifetime' },
   },

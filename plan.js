@@ -5,9 +5,9 @@ import { load, save } from './storage.js';
 import { LICENSE } from './license-config.js';
 
 const PRICE_MONTH = 7.99;
-const YEAR_DISCOUNT = 0.25;
+const PRICE_YEAR = 49;
 // Einmalkauf ohne Abo (seit 01.12.2026).
-const PRICE_LIFETIME = 49;
+const PRICE_LIFETIME = 19;
 // Gratis: Sprachsteuerung 10 Minuten pro Woche (gezählt auf dem Gerät, ab Montag wieder voll; bis 0.6.4: pro Tag).
 export const FREE_VOICE_SECONDS = 10 * 60;
 
@@ -210,11 +210,11 @@ export function openUpgrade(reason = '') {
   recheck(true);
 }
 
-const yearPrice = PRICE_MONTH * 12 * (1 - YEAR_DISCOUNT);
+const yearPrice = PRICE_YEAR;
 $('priceMonth').textContent = `${euro.format(PRICE_MONTH)} pro Monat`;
 $('priceYear').textContent = `${euro.format(yearPrice)} pro Jahr`;
 $('priceYearNote').textContent = `entspricht ${euro.format(yearPrice / 12)} pro Monat`;
-$('saving').textContent = `${Math.round(YEAR_DISCOUNT * 100)} % sparen`;
+$('saving').textContent = `${Math.floor((1 - PRICE_YEAR / (PRICE_MONTH * 12)) * 100)} % sparen`;
 $('priceLifetime').textContent = `${euro.format(PRICE_LIFETIME)} einmalig`;
 
 $('planFree').addEventListener('click', () => {
